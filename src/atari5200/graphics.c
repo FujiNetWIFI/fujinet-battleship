@@ -38,6 +38,7 @@ extern unsigned char displayList[];
 #define PAL 0xC014
 #define PRIOR 0xC01B
 #define GRACTL 0xC01D
+#define CONSOL 0xC01F
 #define PMBASE 0xD407
 #define CHBASE 0xD409
 
@@ -87,6 +88,11 @@ unsigned char cycleNextColor()
 
 void initGraphics()
 {
+    // Bit 2 powers the sticks' pots, which the crt0 cleared: without it a
+    // real console reads them as held down (emulators don't care). Bits 0-1
+    // select controller 1.
+    POKE(CONSOL, 0x04);
+
     // RAM is not cleared at power-on: the screen by resetScreen(), the
     // missiles and players here
     memset((void *)(PM_BASE + 768), 0, 0x500);
