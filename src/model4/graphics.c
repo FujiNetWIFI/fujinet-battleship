@@ -72,7 +72,7 @@ static uint8_t fieldShift = 0, playerCount = 0;
 
 static const uint8_t WATER[2] = {' ', ' '};
 static const uint8_t MISS[2] = {'(', ')'}; // a splash
-static const uint8_t HIT[2] = {'*', '*'};
+static const uint8_t HIT[2] = {'>', '<'};  // a cross over both cells
 static const uint8_t HIT2[2] = {G_FULL, G_FULL};
 static const uint8_t SUNK[2] = {'#', '#'};
 static const uint8_t BRACKETS[2] = {'[', ']'};

@@ -74,7 +74,7 @@ below E000h is overwritten when FBS loads. CONFIG/CMD has the same rule.
 
 - **Screen** (`console.c`): a back buffer of video codes, sent a changed row at a time with `@VDCTL` function 9.
   The 4's character set has no line characters, and its reverse video would turn off the 2x3 block graphics
-  (80h-BFh), so frames are block graphics in half a cell, hits are `**`, misses `()`, and the active player's badge
+  (80h-BFh), so frames are block graphics in half a cell, hits are `><`, misses `()`, and the active player's badge
   is a solid bar (`graphics.c`).
 - **Keyboard**: `@KBD`, which does not wait.
 - **Time**: a task in LS-DOS task slot 8, run every 33.33 ms, counts 30 ticks a second. It is taken out of the task
