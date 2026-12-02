@@ -59,9 +59,10 @@ unsigned char kbhit (void);
 /* (Blocking) Return a synthesized key code. */
 unsigned char cgetc (void);
 
-#elif defined(__TRS80M2__)
-// src/model2/input.c reads the P&T BIOS's console raw. unsigned for the same
-// sign-extension reason as the Adam above.
+#elif defined(__TRS80M2__) || defined(__TRS80M4__)
+// src/model2/input.c reads the P&T BIOS's console raw, src/model4/input.c
+// the LS-DOS keyboard. unsigned for the same sign-extension reason as the
+// Adam above.
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
