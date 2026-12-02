@@ -13,6 +13,7 @@ This is a WIP cross platform game client for the Fuji Battleships server.
 * **ColecoVision** (FujiNet ColecoVision cartridge)
 * **Heathkit H89** (H89 FujiNet card; HDOS and CP/M)
 * **TRS-80 Model II** (Pickles & Trout CP/M)
+* **TRS-80 Model 4/4P** (LS-DOS 6.3, FujiNet or fujinet-nio over RS-232)
 * **C64** (WIP)
 * **Sega Master System**, **Atari 7800**, **Atari 5200** (FujiNet cartridges; not currently building)
 * **Odyssey 2 / Videopac** (FujiNet O2 cartridge): see [o2/README.md](o2/README.md)
@@ -21,7 +22,7 @@ This is a WIP cross platform game client for the Fuji Battleships server.
 ### To Build
 1. Review/edit the Post Build and the emulator start commands in `Makefile`
 2. To build and test: `make [platform]`
-3. Platforms: **apple2** **atari** **adam** **coco*** **dragon** **msdos** **nes** **coleco** **h89-cpm** **h89-hdos** **model2** **c64***
+3. Platforms: **apple2** **atari** **adam** **coco*** **dragon** **msdos** **nes** **coleco** **h89-cpm** **h89-hdos** **model2** **model4** **c64***
 
 ### C64
 To test in VICE, run support/c64/fuji_mock_network.py and make as follows:
@@ -68,6 +69,11 @@ Controls: the keypad arrows (or `,` `.` `-` `=`) move, SPACE or RETURN selects/f
 Built with z88dk (`zcc +cpm`) for Pickles & Trout CP/M, from `src/model2`: `make model2` makes `r2r/model2/fbs.imd`, an 8" disk holding `FBS.COM`: `B:FBS`. It is the H89's 80x24 board, drawn with the Model II's graphics characters and reverse video.
 
 Controls: the arrows (or `,` `.` `-` `=`, or F1/F2 for up/down) move, SPACE or ENTER selects/fires/readies, `R` refreshes/rotates, ESC or BREAK opens the in-game menu, and `H`, `N` and `Q` are help, name and quit. There is no sound: the Model II has no speaker. Quitting loads the Model II lobby.
+
+### TRS-80 Model 4/4P
+Built with z88dk for LS-DOS 6.3, from `src/model4`, in two variants. `make model4` is for a [fujinet-nio](https://github.com/fujinet-nio/fujinet-nio) on the RS-232 port, built against fujinet-nio-lib and talking through the FujiNet client from [boot-trs80-4p](https://github.com/fujinet-nio/boot-trs80-4p): it makes `r2r/model4/FBS.CMD`, and with `LSDOS_DSK=<L631NEW.DSK>` also `fbs.img`, a raw LS-DOS data disk holding it: `FMOUNT :1 host:/images/fbs.img SS=256`, then `FBS`. `make model4 FUJINET=fujinet` is for a FujiNet with the RS-232 firmware, built against fujinet-lib with the 4's own serial port code: it makes `r2r/model4-fujinet/FBS.CMD`, to copy to an LS-DOS disk. Neither is in `PLATFORMS`, since they are not mekkogx builds. The game has 3000h-CFFFh (40K, stack included), below the nio client at D000h and FUJIDRV at E000h; see [src/model4/README.md](src/model4/README.md).
+
+Controls: the arrows (or `,` `.` `-` `=`, or F1/F2 for up/down) move, SPACE or ENTER selects/fires/readies, `R` refreshes/rotates, BREAK opens the in-game menu, and `H`, `N`, `S` and `Q` are help, name, sound and quit. Quitting returns to LS-DOS Ready.
 
 ### Atari 7800
 Does not currently build: fujinet-lib has no 7800 bus. Built with cc65 (the linker config and romstamp are in `mekkogx/`):
