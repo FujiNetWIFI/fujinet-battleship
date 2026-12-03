@@ -106,41 +106,58 @@ int kbdRead(void) __naked
 #endasm
 }
 
-void beep(uint8_t code) __z88dk_fastcall __naked
+// Pulses on the speaker (port 90h, D0): high, then low, each a count of 26
+// T-state passes. A tone sounds every pulse, noise the ones a 16-bit shift
+// register picks, and a rest none
+void click(uint16_t high, uint16_t low, uint16_t pulses, uint8_t kind) __naked
 {
 #asm
     push    ix
-    push    iy
-    ld      b,l
-    ld      a,104       ; @SOUND
-    rst     0x28
-    pop     iy
-    pop     ix
-    ret
-#endasm
-}
-
-// A short tone on the speaker (port 90h, D0) with interrupts left on, so the
-// keyboard is still read while it plays: H = cycles, L = half a cycle in
-// passes of 13 T-states
-void click(uint16_t cyclesAndDelay) __z88dk_fastcall __naked
-{
-#asm
-    ld      c,h
-clickCycle:
-    ld      a,1
+    ld      ix,4
+    add     ix,sp       ; (ix+0) kind, +2 pulses, +4 low, +6 high
+    ld      c,(ix+2)
+    ld      b,(ix+3)
+clickPulse:
+    ld      a,(ix+0)    ; CLICK_REST and CLICK_TONE are the speaker bit
+    cp      2
+    jr      nz,clickOut
+    ld      hl,(clickSeed)
+    srl     h
+    rr      l
+    jr      nc,clickKeep
+    ld      a,h
+    xor     0xB4
+    ld      h,a
+clickKeep:
+    ld      (clickSeed),hl
+    ld      a,l
+    and     1
+clickOut:
     out     (0x90),a
-    ld      b,l
+    ld      l,(ix+6)
+    ld      h,(ix+7)
 clickHigh:
-    djnz    clickHigh
+    dec     hl
+    ld      a,h
+    or      l
+    jr      nz,clickHigh
     xor     a
     out     (0x90),a
-    ld      b,l
+    ld      l,(ix+4)
+    ld      h,(ix+5)
 clickLow:
-    djnz    clickLow
-    dec     c
-    jr      nz,clickCycle
+    dec     hl
+    ld      a,h
+    or      l
+    jr      nz,clickLow
+    dec     bc
+    ld      a,b
+    or      c
+    jr      nz,clickPulse
+    pop     ix
     ret
+clickSeed:
+    defw    0xACE1
 #endasm
 }
 

@@ -48,10 +48,15 @@ int kbdRead(void);
 /// @brief 30 a second, from an LS-DOS task slot; stopped during FujiNet calls
 uint16_t ticks(void);
 
-/// @brief One beep through @SOUND: bits 0-2 pitch (0 highest), 3-7 length
-void beep(uint8_t code) __z88dk_fastcall;
-/// @brief A few milliseconds of tone with interrupts on: cycles << 8 | half-cycle length
-void click(uint16_t cyclesAndDelay) __z88dk_fastcall;
+enum
+{
+    CLICK_REST,
+    CLICK_TONE,
+    CLICK_NOISE
+};
+
+/// @brief Speaker pulses: high then low, in 26 T-state passes; kind is a CLICK_ value
+void click(uint16_t high, uint16_t low, uint16_t pulses, uint8_t kind);
 
 /// @brief Leave for LS-DOS Ready (does not return)
 void dosExit(void);
