@@ -80,8 +80,9 @@ below E000h is overwritten when FBS loads. CONFIG/CMD has the same rule.
 - **Time**: a task in LS-DOS task slot 8, run every 33.33 ms, counts 30 ticks a second. It is taken out of the task
   table before the program leaves (`termExit`, also called if `main` ever returns).
 - **Sound**: the Atari port's sounds as pulses on the speaker (port 90h), one voice: square-wave tones, and a
-  shift register for noise. Interrupts are off while a sound plays, so the clocks lose that time. At start-up
-  half a second goes to timing the pulse loop against the clock, which sets the pitch whatever the CPU speed.
+  shift register for noise. Interrupts are off for a note at a time, except in the cursor and countdown sounds; the
+  game's clock is given back the ticks it missed, LS-DOS's is not. At start-up half a second goes to timing the
+  pulse loop against the clock, which sets the pitch whatever the CPU speed.
   `@SOUND` is not used: with `SYSTEM (FAST)` its shortest tone is a third of a second.
 - **fujinet-nio** (`nio/fujinet.c`): HTTP GET is the NetworkDevice's Open, Read (polled while the reply says "not
   ready") and Close, built by hand and sent through `nioclient`'s `nio_request` at D003h.

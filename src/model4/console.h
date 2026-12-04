@@ -48,6 +48,9 @@ int kbdRead(void);
 /// @brief 30 a second, from an LS-DOS task slot; stopped during FujiNet calls
 uint16_t ticks(void);
 
+/// @brief Count ticks missed with interrupts off; call before turning them on
+void addTicks(uint8_t n);
+
 enum
 {
     CLICK_REST,
@@ -55,7 +58,7 @@ enum
     CLICK_NOISE
 };
 
-/// @brief Speaker pulses: high then low, in 26 T-state passes; kind is a CLICK_ value
+/// @brief Speaker pulses: high then low (neither 0), in 26 T-state passes; kind is a CLICK_ value
 void click(uint16_t high, uint16_t low, uint16_t pulses, uint8_t kind);
 
 /// @brief Leave for LS-DOS Ready (does not return)

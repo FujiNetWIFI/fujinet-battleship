@@ -106,9 +106,9 @@ int kbdRead(void) __naked
 #endasm
 }
 
-// Pulses on the speaker (port 90h, D0): high, then low, each a count of 26
-// T-state passes. A tone sounds every pulse, noise the ones a 16-bit shift
-// register picks, and a rest none
+// Pulses on the speaker (port 90h, D0): high, then low, each a count (not 0)
+// of 26 T-state passes. A tone sounds every pulse, noise the ones a 16-bit
+// shift register picks, and a rest none
 void click(uint16_t high, uint16_t low, uint16_t pulses, uint8_t kind) __naked
 {
 #asm
@@ -117,6 +117,9 @@ void click(uint16_t high, uint16_t low, uint16_t pulses, uint8_t kind) __naked
     add     ix,sp       ; (ix+0) kind, +2 pulses, +4 low, +6 high
     ld      c,(ix+2)
     ld      b,(ix+3)
+    ld      a,b
+    or      c
+    jr      z,clickDone
 clickPulse:
     ld      a,(ix+0)    ; CLICK_REST and CLICK_TONE are the speaker bit
     cp      2
@@ -154,6 +157,7 @@ clickLow:
     ld      a,b
     or      c
     jr      nz,clickPulse
+clickDone:
     pop     ix
     ret
 clickSeed:
@@ -209,6 +213,11 @@ uint16_t ticks(void)
     if (!m4_taskOn)
         m4_ticks++;
     return m4_ticks;
+}
+
+void addTicks(uint8_t n)
+{
+    m4_ticks += n;
 }
 
 /*

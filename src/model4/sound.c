@@ -4,8 +4,10 @@
   Sound - the Atari port's sounds on the 4's one-bit speaker, through
   console.h's click(). Tones are square waves at one loudness, noise fades by
   pulse width, and the Atari's three voices are cut to the first. Interrupts
-  are off while a sound plays: LS-DOS's 60 Hz interrupt would stretch one
-  cycle in five.
+  are off for each tone or burst of noise (LS-DOS's 60 Hz interrupt would
+  stretch one cycle in five) and ticks() is given back what it missed. The
+  cursor's click and the countdown's tick leave them on, so the keyboard is
+  still scanned while the player moves.
   LS-DOS's @SOUND is not used: with SYSTEM (FAST) its shortest tone is a third
   of a second.
 */
@@ -24,45 +26,76 @@ enum
     GS4 = 415
 };
 
+// What a pulse of click() takes outside its two waits, in passes
+enum
+{
+    HIGH_EXTRA = 2,
+    LOW_EXTRA = 4,
+    NOISE_EXTRA = 3
+};
+
 // click()'s passes in a second: a 4 MHz guess until initSound() measures it
-static uint32_t passesPerSecond = 4000000UL / 30;
+static uint32_t passesPerSecond = 4000000UL / 26;
 
 static bool keySounds = true;
+static bool interruptsOn;
 
-// The pitch of what plays next: click()'s passes between pulses, and the
-// pulses in a sixtieth of a second
-static uint16_t period, pulsesPerFrame;
+// The pitch of what plays next, and click()'s passes in one pulse of it
+static uint16_t freq, period;
+
+// Sixtieths of a second played with interrupts off, less those ticks() got
+static uint8_t missed;
 
 static void pitch(uint16_t hz)
 {
+    freq = hz;
     period = passesPerSecond / hz;
-    pulsesPerFrame = hz / 60;
 }
 
-// A square wave for frames sixtieths of a second
+// frames sixtieths of a second of pulses, high for width sixteenths of each
+static void play(uint8_t width, uint8_t frames, uint8_t kind)
+{
+    uint16_t high = (period * width) >> 4;
+    uint16_t low = period - high;
+    uint16_t pulses = (uint32_t)freq * frames / 60;
+    uint8_t lowExtra = kind == CLICK_NOISE ? LOW_EXTRA + NOISE_EXTRA : LOW_EXTRA;
+
+    if (prefs.disableSound || !pulses)
+        return;
+
+    high = high > HIGH_EXTRA ? high - HIGH_EXTRA : 1;
+    low = low > lowExtra ? low - lowExtra : 1;
+
+    if (interruptsOn || kind == CLICK_REST)
+    {
+        click(high, low, pulses, kind);
+        return;
+    }
+
+    intrinsic_di();
+    click(high, low, pulses, kind);
+
+    // The interrupt left pending counts one sixtieth itself
+    missed += frames - 1;
+    addTicks(missed >> 1);
+    missed &= 1;
+    intrinsic_ei();
+}
+
 static void tone(uint8_t frames)
 {
-    if (!prefs.disableSound && frames)
-        click(period / 2, period - period / 2, pulsesPerFrame * frames, CLICK_TONE);
+    play(8, frames, CLICK_TONE);
 }
 
 static void rest(uint8_t frames)
 {
-    if (!prefs.disableSound)
-        click(period / 2, period - period / 2, pulsesPerFrame * frames, CLICK_REST);
+    play(8, frames, CLICK_REST);
 }
 
-// Noise at a loudness of 1 to 8, the pulse's width in sixteenths of the period
+// Noise at a loudness of 1 to 8
 static void hiss(uint8_t loudness, uint8_t frames)
 {
-    uint16_t high = (period * loudness) >> 4;
-
-    if (prefs.disableSound)
-        return;
-
-    if (!high)
-        high = 1;
-    click(high, period - high, pulsesPerFrame * frames, CLICK_NOISE);
+    play(loudness, frames, CLICK_NOISE);
 }
 
 // The Atari holds a note, then fades it in eight steps of fade frames. The
@@ -122,20 +155,18 @@ void soundCursor()
     if (!keySounds)
         return;
 
-    intrinsic_di();
+    interruptsOn = true;
     pitch(F4);
     tone(2);
-    intrinsic_ei();
+    interruptsOn = false;
 }
 
 void soundSelect()
 {
-    intrinsic_di();
     pitch(E4);
     tone(2);
     pitch(G4);
     tone(2);
-    intrinsic_ei();
 }
 
 void soundPlaceShip()
@@ -145,101 +176,85 @@ void soundPlaceShip()
 
 void soundTick()
 {
-    intrinsic_di();
+    interruptsOn = true;
     pitch(320);
     hiss(7, 1);
-    intrinsic_ei();
+    interruptsOn = false;
 }
 
 void soundInvalid()
 {
     uint8_t i;
 
-    intrinsic_di();
     for (i = 6; i; i--)
     {
         pitch(125 + i * 3);
         tone(1);
     }
-    intrinsic_ei();
 }
 
 void soundJoinGame()
 {
-    intrinsic_di();
     note(G4, 0, 1, 0);
     note(E4, 0, 1, 0);
     note(G4, 0, 1, 0);
-    intrinsic_ei();
 }
 
 void soundMyTurn()
 {
     uint8_t i;
 
-    intrinsic_di();
     pitch(G4);
     for (i = 0; i < 2; i++)
     {
         tone(5);
         rest(5);
     }
-    intrinsic_ei();
 }
 
 void soundAttack()
 {
     uint8_t i;
 
-    intrinsic_di();
     pitch(316);
     for (i = 1; i < 7; i++)
         hiss(7 - i, 2);
-    intrinsic_ei();
 }
 
 void soundMiss()
 {
     uint8_t i;
 
-    intrinsic_di();
     pitch(6000);
     for (i = 0; i < 8; i++)
         hiss(2 * (4 - i / 2), 2);
-    intrinsic_ei();
 }
 
 void soundHit()
 {
     uint8_t i;
 
-    intrinsic_di();
     for (i = 0; i < 10; i++)
         boom(790, i, 2);
-    intrinsic_ei();
 }
 
 void soundSink()
 {
     uint8_t i;
 
-    intrinsic_di();
     for (i = 0; i < 10; i++)
     {
         boom(1250, i, 1);
         boom(790, i, 1);
     }
-    intrinsic_ei();
 }
 
 void soundGameDone()
 {
-    intrinsic_di();
     note(B3, 6, 2, 0);
     note(E4, 25, 2, 3);
     note(GS4, 6, 2, 0);
     note(E4, 25, 2, 3);
-    intrinsic_ei();
 }
 
 #endif /* __TRS80M4__ */
