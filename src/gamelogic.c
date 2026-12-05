@@ -487,6 +487,11 @@ void renderGameboard()
                 waitvsync();
                 readCommonInput();
             }
+
+#ifdef ENDGAME_CONTINUE_TEXT
+            // Show the key was taken: the next round can be seconds away
+            drawEndgameMessage(ENDGAME_CONTINUE_TEXT);
+#endif
         }
     }
 
