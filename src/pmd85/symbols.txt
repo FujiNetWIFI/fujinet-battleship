@@ -1,0 +1,635 @@
+; PMD 85 symbols for Fuji Battleship, codes 0x80-0xFF: 6x8, leftmost column
+; first. support/pmd85/mkfont.py turns this and font.txt into font.asm.
+;
+; A pixel is '.' (dark) or the letter of its colour class:
+;                      Mono  RGBM     ColorACE
+;   W  white           full  green    white     text, highlights
+;   R  red             full  red      red       accents
+;   C  cyan            half  blue     cyan      lines
+;   S  ship            full  green    white     ships
+;   r  dim red         half  red      red       sunk ships, alternate text
+;   G  inactive        full  green    cyan      the other players
+;   M  active player   half  red      red       the active player
+;   N  network         half  magenta  magenta   the connection icon
+;   K  cursor          full  green    yellow    the cursor (frames 1 and 2 alike: on, off)
+;   h  flame           full  red      red       hits on the boards
+;   B  box             full  blue     cyan      the corners of the logo's and menus' boxes
+;   w  water           half  blue     blue      the sea's pattern
+;   A  active cap      full  red      red       the active player's label cap (as M but in Mono)
+;   m  miss            full  green    cyan      misses on the boards
+;   b  bomb            full  green    green     an attack falling
+;   F  frame           M for the first code of a pair, G for the second
+; The colour classes become attribute bits per colour mode when the game
+; switches mode (the palettes in src/pmd85/graphics.c), per pair of rows
+; (0-1, 2-3, 4-5, 6-7) as ColorACE colours them: each row pair can have one
+; class only. A dark row takes its pair's class. The name label's bar is
+; inverse text in the frame's colour.
+
+; Header: @ <code> name, or @ <code>/<code> name for an F symbol (active,
+; inactive), or @ <code>,<code>,... name for one glyph at several codes.
+
+@ 80 blank
+......
+......
+......
+......
+......
+......
+......
+......
+
+; ---- Board frame: close around the play area, the corners rounded (the
+; drawers use them too). The right and bottom sides add a thin line inside,
+; a dark line apart: a 3D edge.
+
+@ 81/91 frame_v_right
+F.FF..
+F.FF..
+F.FF..
+F.FF..
+F.FF..
+F.FF..
+F.FF..
+F.FF..
+
+@ 82/92 frame_h
+......
+......
+FFFFFF
+FFFFFF
+FFFFFF
+......
+......
+......
+
+@ 83/93 frame_top_left
+......
+......
+....FF
+...FFF
+...FFF
+...FFF
+...FFF
+...FFF
+
+@ 84/94 frame_top_right
+......
+......
+FF....
+FFF...
+FFFF..
+F.FF..
+F.FF..
+F.FF..
+
+@ 85/95 frame_bottom_left
+...FFF
+...FF.
+...FFF
+....FF
+......
+......
+......
+......
+
+@ 86/96 frame_bottom_right
+F.FF..
+..FF..
+FFFF..
+FFF...
+......
+......
+......
+......
+
+@ 87/97 frame_tee_right (top)
+F.FF..
+F.FF..
+F.FFFF
+F.FFFF
+F.FFFF
+F.FF..
+F.FF..
+F.FF..
+
+@ 88/98 frame_tee_left (top)
+...FFF
+...FFF
+FFFFFF
+FFFFFF
+FFFFFF
+...FFF
+...FFF
+...FFF
+
+@ 8C/9C frame_v_left
+...FFF
+...FFF
+...FFF
+...FFF
+...FFF
+...FFF
+...FFF
+...FFF
+
+@ 8D/9D frame_h_bottom
+FFFFFF
+......
+FFFFFF
+FFFFFF
+......
+......
+......
+......
+
+@ 8E/9E frame_tee_right_bottom
+F.FFFF
+F.FF..
+F.FFFF
+F.FFFF
+F.FF..
+F.FF..
+F.FF..
+F.FF..
+
+@ 8F/9F frame_tee_left_bottom
+FFFFFF
+...FFF
+FFFFFF
+FFFFFF
+...FFF
+...FFF
+...FFF
+...FFF
+
+; The name label, on top of every board, is a bar of inverse text between
+; two ends, rounded at the top, the rounding finished by the cap above
+@ 89/99 label_left
+....FF
+...FFF
+...FFF
+...FFF
+...FFF
+...FFF
+...FFF
+...FFF
+
+@ 8A/9A label_right
+FFF...
+FFFF..
+FFFF..
+FFFF..
+FFFF..
+FFFF..
+FFFF..
+F.FF..
+
+; The cap: a line along the label, in the cell row above it, so the letters
+; don't touch the black above (their glyphs fill rows 0-6). The active
+; player's is full bright in Mono, the frame's colour otherwise.
+@ E0 label_cap_left_active
+......
+......
+......
+......
+......
+......
+......
+.....A
+
+@ F0 label_cap_left
+......
+......
+......
+......
+......
+......
+......
+.....G
+
+@ E1 label_cap_active
+......
+......
+......
+......
+......
+......
+......
+AAAAAA
+
+@ F1 label_cap
+......
+......
+......
+......
+......
+......
+......
+GGGGGG
+
+@ E2 label_cap_right_active
+......
+......
+......
+......
+......
+......
+......
+AA....
+
+@ F2 label_cap_right
+......
+......
+......
+......
+......
+......
+......
+GG....
+
+; In the label, before the active player's name
+@ 8B active_indicator
+MMMMMM
+....MM
+MMM..M
+.....M
+.....M
+....MM
+MMMMMM
+MMMMMM
+
+; ---- Ships
+
+@ A0 ship_left
+......
+..SSSS
+.SSSSS
+.SS.SS
+.SS.SS
+.SSSSS
+..SSSS
+......
+
+@ A1 ship_middle
+......
+SSSSSS
+SSSSSS
+SS.SSS
+SS.SSS
+SSSSSS
+SSSSSS
+......
+
+@ A2 ship_right
+......
+SS....
+SSSS..
+S.SSSS
+S.SSSS
+SSSS..
+SS....
+......
+
+@ A3 ship_top
+......
+..S...
+.SSS..
+SSSSS.
+SS.SS.
+SS.SS.
+SSSSS.
+SSSSS.
+
+@ A4 ship_middle_vertical
+SSSSS.
+SSSSS.
+SSSSS.
+SS.SS.
+SS.SS.
+SSSSS.
+SSSSS.
+SSSSS.
+
+@ A5 ship_bottom
+SSSSS.
+SSSSS.
+SS.SS.
+SS.SS.
+SSSSS.
+SSSSS.
+.SSS..
+......
+
+; ---- The sea and the shots
+
+; Empty water: a dotted line, continuous across the cells
+@ A8,B0 sea
+w.w.w.
+.w.w.w
+w.w.w.
+.w.w.w
+w.w.w.
+.w.w.w
+w.w.w.
+.w.w.w
+
+; A hit on the board burns; hit_flicker is its mirror image
+@ A9,B3 hit
+...h..
+..hh..
+.hhh.h
+.hhhhh
+hhh.hh
+hh...h
+hh..hh
+.hhhh.
+
+@ AA hit_flicker
+..h...
+..hh..
+h.hhh.
+hhhhh.
+hh.hhh
+h...hh
+hh..hh
+.hhhh.
+
+@ AB,B6 miss
+......
+......
+.mm...
+...mm.
+.mm...
+...mm.
+......
+......
+
+; A sunk ship's cell in the legend: a ball with links up and down, so a
+; ship's cells stack into a chain
+@ AC splat
+..r...
+rrrrr.
+rrrrr.
+rrrrr.
+rrrrr.
+rrrrr.
+rrrrr.
+..r...
+
+; ---- Cursor: frame 0 is the cell itself, 1 and 2 add brackets (alike:
+; the cursor blinks on and off)
+
+@ B1 cursor_sea_1
+KK..KK
+K....K
+w.w.w.
+.w.w.w
+w.w.w.
+.w.w.w
+K....K
+KK..KK
+
+@ B2 cursor_sea_2
+KK..KK
+K....K
+w.w.w.
+.w.w.w
+w.w.w.
+.w.w.w
+K....K
+KK..KK
+
+@ B4 cursor_hit_1
+KK..KK
+K....K
+.hhh.h
+.hhhhh
+hhh.hh
+hh...h
+K....K
+KK..KK
+
+@ B5 cursor_hit_2
+KK..KK
+K....K
+.hhh.h
+.hhhhh
+hhh.hh
+hh...h
+K....K
+KK..KK
+
+@ B7 cursor_miss_1
+KK..KK
+K....K
+...mm.
+.mm...
+...mm.
+.mm...
+K....K
+KK..KK
+
+@ B8 cursor_miss_2
+KK..KK
+K....K
+...mm.
+.mm...
+...mm.
+.mm...
+K....K
+KK..KK
+
+; ---- An attack falling: frames 10-15
+
+@ C0 attack_1
+.bbbb.
+bbbbbb
+bbbbbb
+bbbbbb
+bbbbbb
+bbbbbb
+.bbbb.
+......
+
+@ C1 attack_2
+......
+.bbbb.
+bbbbbb
+bbbbbb
+bbbbbb
+bbbbbb
+.bbbb.
+......
+
+@ C2 attack_3
+......
+......
+.bbbb.
+.bbbb.
+.bbbb.
+.bbbb.
+......
+......
+
+@ C3 attack_4
+......
+......
+..bb..
+.bbbb.
+.bbbb.
+..bb..
+......
+......
+
+@ C4 attack_5
+......
+......
+......
+..bb..
+..bb..
+......
+......
+......
+
+@ C5 attack_6
+......
+......
+......
+...b..
+......
+......
+......
+......
+
+; ---- Screen furniture
+
+@ D0 clock
+..RR..
+.R..R.
+R..R.R
+R..R.R
+R.RR.R
+R....R
+.R..R.
+..RR..
+
+; Two cells, a wifi fan: no connection to the server
+@ D1 connection_left
+...NNN
+..N...
+.N..NN
+N..N..
+..N..N
+....N.
+......
+.....N
+
+@ D2 connection_right
+NNN...
+...N..
+NN..N.
+..N..N
+N..N..
+.N....
+......
+N.....
+
+@ D3 line
+......
+......
+......
+CCCCCC
+CCCCCC
+......
+......
+......
+
+@ D4 box_top_left
+BBBBBB
+BBBBBB
+BB....
+BB....
+BB....
+BB....
+BB....
+BB....
+
+@ D5 box_top_right
+BBBBBB
+BBBBBB
+....BB
+....BB
+....BB
+....BB
+....BB
+....BB
+
+@ D6 box_bottom_left
+BB....
+BB....
+BB....
+BB....
+BB....
+BB....
+BBBBBB
+BBBBBB
+
+@ D7 box_bottom_right
+....BB
+....BB
+....BB
+....BB
+....BB
+....BB
+BBBBBB
+BBBBBB
+
+@ D8 endgame_bar
+CCCCCC
+......
+WWWWWW
+WWWWWW
+......
+CCCCCC
+......
+......
+
+@ D9 icon_player
+..WW..
+..WW..
+......
+.WWWW.
+W.WW.W
+..WW..
+.W..W.
+.W..W.
+
+@ DA icon_mark
+......
+RR....
+RRRR..
+RRRRRR
+RRRR..
+RR....
+......
+......
+
+@ DB icon_text_cursor
+WWWWW.
+WWWWW.
+WWWWW.
+WWWWW.
+WWWWW.
+WWWWW.
+WWWWW.
+......
+
+@ DC icon_active_player
+......
+......
+......
+......
+......
+......
+....RR
+....RR

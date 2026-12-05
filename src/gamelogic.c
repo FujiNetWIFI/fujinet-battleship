@@ -487,6 +487,11 @@ void renderGameboard()
                 waitvsync();
                 readCommonInput();
             }
+
+#ifdef ENDGAME_CONTINUE_TEXT
+            // Show the key was taken: the next round can be seconds away
+            drawEndgameMessage(ENDGAME_CONTINUE_TEXT);
+#endif
         }
     }
 
@@ -583,8 +588,11 @@ void processInput()
             return;
         }
 
-        // Wait on this player to attack
-        if (clientState.game.activePlayer == 0 && clientState.game.status >= STATUS_GAMESTART)
+        // Wait on this player to attack. Not at game over: the active player
+        // is then the winner, with no move to make, and waiting on one would
+        // stop the server polls that start the next round.
+        if (clientState.game.activePlayer == 0 && clientState.game.status >= STATUS_GAMESTART &&
+            clientState.game.status != STATUS_GAMEOVER)
         {
             waitOnPlayerMove();
         }
