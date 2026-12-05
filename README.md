@@ -14,6 +14,7 @@ This is a WIP cross platform game client for the Fuji Battleships server.
 * **Heathkit H89** (H89 FujiNet card; HDOS and CP/M)
 * **TRS-80 Model II** (Pickles & Trout CP/M)
 * **TRS-80 Model 4/4P** (LS-DOS 6.3, FujiNet or fujinet-nio over RS-232)
+* **Tesla PMD 85** (all models; FujiNet over the DriveWire Becker port)
 * **C64** (WIP)
 * **Sega Master System**, **Atari 7800**, **Atari 5200** (FujiNet cartridges; not currently building)
 * **Odyssey 2 / Videopac** (FujiNet O2 cartridge): see [o2/README.md](o2/README.md)
@@ -22,7 +23,7 @@ This is a WIP cross platform game client for the Fuji Battleships server.
 ### To Build
 1. Review/edit the Post Build and the emulator start commands in `Makefile`
 2. To build and test: `make [platform]`
-3. Platforms: **apple2** **atari** **adam** **coco*** **dragon** **msdos** **nes** **coleco** **h89-cpm** **h89-hdos** **model2** **model4** **c64***
+3. Platforms: **apple2** **atari** **adam** **coco*** **dragon** **msdos** **nes** **coleco** **h89-cpm** **h89-hdos** **model2** **model4** **pmd85** **c64***
 
 ### C64
 To test in VICE, run support/c64/fuji_mock_network.py and make as follows:
@@ -74,6 +75,14 @@ Controls: the arrows (or `,` `.` `-` `=`, or F1/F2 for up/down) move, SPACE or E
 Built with z88dk for LS-DOS 6.3, from `src/model4`, in two variants. `make model4` is for a [fujinet-nio](https://github.com/fujinet-nio/fujinet-nio) on the RS-232 port, built against fujinet-nio-lib and talking through the FujiNet client from [boot-trs80-4p](https://github.com/fujinet-nio/boot-trs80-4p): it makes `r2r/model4/FBS.CMD`, and with `LSDOS_DSK=<L631NEW.DSK>` also `fbs.img`, a raw LS-DOS data disk holding it: `FMOUNT :1 host:/images/fbs.img SS=256`, then `FBS`. `make model4 FUJINET=fujinet` is for a FujiNet with the RS-232 firmware, built against fujinet-lib with the 4's own serial port code: it makes `r2r/model4-fujinet/FBS.CMD`, to copy to an LS-DOS disk. Neither is in `PLATFORMS`, since they are not mekkogx builds. The game has 3000h-CFFFh (40K, stack included), below the nio client at D000h and FUJIDRV at E000h; see [src/model4/README.md](src/model4/README.md).
 
 Controls: the arrows (or `,` `.` `-` `=`, or F1/F2 for up/down) move, SPACE or ENTER selects/fires/readies, `R` refreshes/rotates, BREAK opens the in-game menu, and `H`, `N`, `S` and `Q` are help, name, sound and quit. Quitting returns to LS-DOS Ready.
+
+### Tesla PMD 85
+Built with z88dk (`zcc +pmd85`, 8080) from `src/pmd85`, for all models (1, 2, 2A and 3), with FujiNet on the DriveWire Becker port:
+* `make pmd85` makes `r2r/pmd85/fbs.bin`, loaded and started at 0000h, and `fbs.rmm`, a ROM module image that boots by itself on models 2 and up (on model 1: `JOB 000001100000`)
+* `make pmd85 PMD85_SOFT_TIMER=1` makes `fbs-soft.bin` and `fbs-soft.rmm`, which time the game with busy waits instead of the 8253, for a PMD 85 whose 8253 reads unreliably
+* `make pmd85-both` makes both
+
+Controls: the arrows (or `,` `.` `<` `>`, or `|<-` `->|` for up/down) move, SPACE or EOL selects/fires/readies, `R` refreshes/rotates, `K0` opens the in-game menu, and `H`, `N`, `S`, `C` and `Q` are help, name, sound, colours and quit.
 
 ### Atari 7800
 Does not currently build: fujinet-lib has no 7800 bus. Built with cc65 (the linker config and romstamp are in `mekkogx/`):
