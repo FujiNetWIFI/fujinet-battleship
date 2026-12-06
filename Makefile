@@ -32,7 +32,7 @@ endef
 
 PRODUCT = fbs
 PRODUCT_UPPER = FBS
-PLATFORMS = coco atari apple2 adam dragon msdos nes coleco h89-cpm h89-hdos model2
+PLATFORMS = coco atari apple2 adam dragon msdos nes coleco h89-cpm h89-hdos model2 pmd85
 # Cannot currently build against fujinet-lib.
 #PLATFORMS += sms atari7800 atari5200
 # TODO: c64 (builds, not playable yet), msxrom (needs a src/msxrom port)
@@ -148,6 +148,44 @@ CFLAGS_EXTRA_MODEL2 = -DCUSTOM_FUJINET_CALLS -O3
 # CRT_TRIM_BSS leaves BSS out of the .com, so less loads over the bus
 LDFLAGS_EXTRA_MODEL2 = $(H89_LDFLAGS) -pragma-define:CRT_TRIM_BSS=1
 
+## Tesla PMD 85 (z88dk +pmd85, an 8080: sccz80 and 8080 asm only). The bus is
+## the DriveWire Becker port in fujinet-lib (5.1.0 on), whose appkey calls are
+## macros, so every lib call is in src/pmd85/fujinet.c (CUSTOM_FUJINET_CALLS)
+## the way src/h89 does it. Build with
+##   make pmd85                     r2r/pmd85/fbs.bin, and the ROM module
+##                                  fbs.rmm (support/pmd85/mkrmm.py)
+##   make pmd85 PMD85_SOFT_TIMER=1  r2r/pmd85/fbs-soft.bin (.rmm): time from busy
+##                                  waits, not the 8253, for a PMD 85 whose
+##                                  8253 reads unreliably (src/pmd85/timer.asm)
+##   make pmd85-both                both of them
+##   make pmd85 PMD85_TEST=1        the drawing/timer test screen instead
+##                                  (with either timer)
+##   make pmd85 PMD85_DEMO=1        a made-up game board instead, to check
+##                                  the symbols and layout without a server
+##                                  (=2 starts in RGBM, =3 in ColorACE)
+ifeq ($(PLATFORM),pmd85)
+  CFLAGS =
+endif
+CFLAGS_EXTRA_PMD85 = -DBUILD_PMD85 -DCUSTOM_FUJINET_CALLS
+ifeq ($(PMD85_TEST),1)
+  CFLAGS_EXTRA_PMD85 += -DPMD85_TEST
+  ASFLAGS_EXTRA_PMD85 += -DPMD85_TEST
+endif
+ifneq ($(PMD85_DEMO),)
+  CFLAGS_EXTRA_PMD85 += -DPMD85_DEMO=$(PMD85_DEMO)
+endif
+ifeq ($(PMD85_SOFT_TIMER),1)
+  PRODUCT = fbs-soft
+  CFLAGS_EXTRA_PMD85 += -DPMD85_SOFT_TIMER
+  ASFLAGS_EXTRA_PMD85 += -DPMD85_SOFT_TIMER
+endif
+LDFLAGS_EXTRA_PMD85 = -m \
+  -pragma-define:CRT_ENABLE_STDIO=0 \
+  -pragma-define:CLIB_FOPEN_MAX=0 \
+  -pragma-define:CLIB_OPEN_MAX=0 \
+  -pragma-define:CLIB_EXIT_STACK_SIZE=0 \
+  -pragma-define:CRT_ENABLE_COMMANDLINE=0
+
 ## Atari 7800 (cc65, FujiNet 7800 cartridge). Not in PLATFORMS: fujinet-lib
 ## has no atari7800 bus.
 ## src/atari7800 is guarded by BUILD_ATARI7800 the way src/nes is. The screen
@@ -254,6 +292,16 @@ ifeq ($(PLATFORM),sms)
 endif
 
 
+#   PMD 85 ONLY - regenerate the font, and rebuild the files that
+#   PMD85_TEST, PMD85_DEMO and PMD85_SOFT_TIMER switch so the builds
+#   never mix
+ifeq ($(PLATFORM),pmd85)
+	python3 -I support/pmd85/mkfont.py
+	rm -f $(OBJ_DIR)/src/pmd85/graphics.o $(OBJ_DIR)/src/pmd85/test.o \
+	  $(OBJ_DIR)/src/pmd85/timer.o $(OBJ_DIR)/src/pmd85/itoa.o \
+	  $(OBJ_DIR)/src/pmd85/demo.o
+endif
+
 #   ATARI 7800 ONLY - regenerate the tile set from the msdos art
 ifeq ($(PLATFORM),atari7800)
 	python3 src/atari7800/mkchr.py
@@ -321,6 +369,13 @@ msdos/disk-post::
 #	Mount the disk in FujiNet-PC (assumes host 1 is SD)
 	curl -s "http://localhost:8005/browse/host/1/$(PRODUCT).img?action=newmount&slot=1&mode=r" >/dev/null 2>&1
 	curl -s "http://localhost:8005/mount?mountall=1&redirect=1" >/dev/null 2>&1
+
+# PMD 85: a ROM module image (.rmm) next to the .bin, by support/pmd85/mkrmm.py:
+# it boots by itself on models 2 and up (JOB 000001100000 on model 1) and
+# shows the game's name while it loads.
+pmd85/r2r-post::
+	python3 -I support/pmd85/mkrmm.py --two-stage-label --label-text="FUJI BATTLESHIP" \
+	  $(EXECUTABLE) $(basename $(EXECUTABLE)).rmm
 
 # H89: pack the program onto a 100K H17 data disk.
 # HDOS: appmake +hdos wants the bare program (the .abs less its 8-byte
@@ -543,6 +598,11 @@ reset-fn:
 #################################################################
 ## CUSTOM DISTRIBUTION RECIPES                                 ##
 #################################################################
+
+# PMD 85: the 8253 build and the soft timer build
+pmd85-both:
+	$(MAKE) pmd85
+	$(MAKE) pmd85 PMD85_SOFT_TIMER=1
 
 coco-dist:
 	make clean	

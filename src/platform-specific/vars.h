@@ -6,7 +6,8 @@
 
 // Include platform specific vars - this is defined in the Makefile as "../$(PLATFORM)/vars.h"
 // Watcom / wine has issues with \" in the define, so hacking this for now
-// zcc (Adam/ColecoVision/Master System/H89/Model II/Model 4) gets the same treatment to avoid the \" quoting through defoogi.
+// zcc (Adam/ColecoVision/Master System/H89/Model II/Model 4/PMD 85) gets the same
+//   treatment to avoid the \" quoting through defoogi.
 // Note z88dk defines __COLECO__ for the Adam subtype too, so the ColecoVision
 // build is keyed on BUILD_COLECO instead.
 #if __MSDOS__
@@ -23,6 +24,8 @@
 #include "../model2/vars.h"
 #elif defined(__TRS80M4__)
 #include "../model4/vars.h"
+#elif defined(__PMD85__)
+#include "../pmd85/vars.h"
 #else
 #include PLATFORM_VARS
 #endif

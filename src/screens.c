@@ -35,6 +35,11 @@
 #define MENU_SOUND_OFF_TEXT "  S: sound OFF"
 #endif
 
+// A platform can name the colour mode it is in, as the sound line does
+#ifndef MENU_COLOR_TEXT
+#define MENU_COLOR_TEXT TXT("  C: color mode", "  C: Color mode")
+#endif
+
 #ifndef MENU_CLOSE_TEXT
 #define MENU_CLOSE_TEXT "press TRIGGER/SPACE to close"
 #endif
@@ -504,7 +509,7 @@ void showInGameMenuScreen()
         drawTextAlt(INGAME_MENU_X, y, MENU_QUIT_TEXT);
         drawTextAlt(INGAME_MENU_X, y += 2, MENU_HELP_TEXT);
         if (prefs.colorMode)
-            drawTextAlt(INGAME_MENU_X, y += 2, TXT("  C: color mode", "  C: Color mode"));
+            drawTextAlt(INGAME_MENU_X, y += 2, MENU_COLOR_TEXT);
 
 #ifndef NO_SOUND
         drawTextAlt(INGAME_MENU_X, y += 2, prefs.disableSound ? MENU_SOUND_OFF_TEXT : MENU_SOUND_ON_TEXT);

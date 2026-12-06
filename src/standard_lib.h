@@ -89,6 +89,28 @@ unsigned char kbhit (void);
 /* (Blocking) Return a key code. */
 unsigned char cgetc (void);
 
+#elif defined(__PMD85__)
+// The PMD 85 keyboard is scanned by src/pmd85/keyboard.asm (from the
+// fujinet-lobby port): z88dk's table drops the |<- and ->| keys and its
+// getk() swaps EOL and END. unsigned for the same sign-extension reason as
+// the Adam above.
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+
+unsigned char pmd85_kbhit(void);
+unsigned char pmd85_cgetc(void);
+#define kbhit() pmd85_kbhit()
+#define cgetc() pmd85_cgetc()
+
+// z88dk's itoa() is broken on the 8080: reversed digits and a corrupted
+// stack. The game only converts bytes in base 10 (ship positions, the
+// attack, the seconds left), so itoa is a byte-to-decimal routine in asm
+// (src/pmd85/utoa8.asm): n is taken as 0-255 and the radix is ignored.
+#undef itoa
+#define itoa(n, s, r) pmd85_utoa8((n), (s))
+void pmd85_utoa8(unsigned char n, char *s) __z88dk_callee;
+
 #else
 // Standard libraries
 #include <conio.h>
