@@ -6,9 +6,16 @@
 # With a script it runs headless and exits; without one it opens a window.
 # `rom` is a basename in build/ and defaults to battleship.
 #
+# THE 2600 CLIENTS ARE TESTED IN STELLA, the Go 2600 desktop's core: MAME's
+# TIA mis-draws the 36-column kernel's first columns. These harnesses read the
+# cartridge's text model rather than the picture and are kept working.
+#
 # The MAME tree must have had fujinet-firmware/pico/atari-2600/emu/apply.sh
-# run against it, and for anything that touches the network a fujinet-pc must
-# be listening -- the cartridge model talks to a real one over BoIP.
+# run against it from firmware with the 36-column kernel (FN_BLIT_K36,
+# FN_BLIT_K36BG, FN_BLIT_K36GLYPH), and for anything that touches the network
+# a fujinet-pc must be listening -- the cartridge model talks to a real one
+# over BoIP. MAME is the single-driver build: MAME=<tree> (default
+# ~/Workspace/mame-a2600) and MAME_EXE=<binary> (default a2600).
 #
 # Four environment facts this wraps, each of which costs time to rediscover:
 #   - MAME must run FROM ITS OWN TREE or -autoboot_script is silently ignored.
@@ -27,9 +34,10 @@ HERE=$(pwd)
 
 ROM=${1:-battleship}
 SCRIPT=${2:-}
-MAME=${MAME:-$HOME/Workspace/mame}
+MAME=${MAME:-$HOME/Workspace/mame-a2600}
+MAME_EXE=${MAME_EXE:-a2600}
 
-pkill -f "mame a2600" 2>/dev/null || true
+pkill -f -- "-cart $HERE/build/$ROM.bin" 2>/dev/null || true
 
 args=(a2600 -window -cartslot "${SLOT:-fujinet}" -cart "$HERE/build/$ROM.bin"
       -snapshot_directory "$HERE/build/snap")
@@ -46,4 +54,4 @@ export FUJINET_TCP="${FUJINET_TCP:-127.0.0.1:9995}"
 export A2600_EMU="$HERE/emu"
 
 cd "$MAME"
-exec ./mame "${args[@]}"
+exec "./$MAME_EXE" "${args[@]}"
