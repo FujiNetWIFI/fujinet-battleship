@@ -1,0 +1,8 @@
+; CONFIG boots the tape: the title, then the table list from the rig's server
+boot
+wait "CHOOSE A GAME" 90
+sleep 4
+shot tables
+text
+state
+pass

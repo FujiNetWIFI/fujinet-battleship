@@ -1,0 +1,38 @@
+; MODEL=...: on that model, a game of AI - 1 ON 1: join, ready, place, three
+; turns, the server ends it, the next round's waiting room
+boot
+wait "CHOOSE A GAME" 90
+sleep 3
+key CAPS+6
+sleep 0.4
+key CAPS+6
+sleep 0.4
+key CAPS+6
+sleep 0.4
+key CAPS+6
+sleep 0.6
+key ENTER
+wait "WHEN READY" 40
+sleep 2
+key ENTER
+status 1 60
+sleep 3
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+key ENTER
+status 10 120
+sleep 2
+shot model-game
+shots 3 300
+curl /debugEndGame/0?table=ai1&player=zed
+fire 1 120 model
+status 0 90
+sleep 2
+shot model-next
+pass

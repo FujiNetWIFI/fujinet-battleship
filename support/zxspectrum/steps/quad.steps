@@ -1,0 +1,41 @@
+; AI - 3 BOTS (the list's third): four boards; 12 shots, then the server ends
+; the game (/debugEndGame) and the next round starts
+boot
+wait "CHOOSE A GAME" 90
+sleep 3
+key CAPS+6
+sleep 0.4
+key CAPS+6
+sleep 0.6
+key ENTER
+wait "WHEN READY" 40
+sleep 2
+shot lobby4
+key ENTER
+status 1 90
+sleep 3
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+key ENTER
+status 10 120
+sleep 3
+shot start4
+shots 12 900 quad
+sleep 2
+shot quad12
+curl /debugEndGame/0?table=ai3&player=zed
+fire 1 120 quad
+status 0 90
+sleep 3
+shot next4
+key ENTER
+status 1 60
+sleep 2
+state
+pass
