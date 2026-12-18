@@ -89,6 +89,19 @@ unsigned char kbhit (void);
 /* (Blocking) Return a key code. */
 unsigned char cgetc (void);
 
+#elif defined(BUILD_ZXSPECTRUM)
+// src/zxspectrum/input.c scans the Spectrum's keyboard itself. unsigned for
+// the same sign-extension reason as the Adam above.
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+
+/* (Non blocking) Return non-zero if a key is waiting. */
+unsigned char kbhit (void);
+
+/* (Blocking) Return a key code. */
+unsigned char cgetc (void);
+
 #elif defined(__PMD85__)
 // The PMD 85 keyboard is scanned by src/pmd85/keyboard.asm (from the
 // fujinet-lobby port): z88dk's table drops the |<- and ->| keys and its

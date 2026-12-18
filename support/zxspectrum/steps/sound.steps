@@ -1,0 +1,42 @@
+; The cues through a game, recorded (sound.wav): the list's cursor, joining,
+; the ready-up, placing and rotating ships, our turn, the cursor, attacks with
+; their hits and misses, and the game won (/debugEndGame) with its tune
+boot
+wait "CHOOSE A GAME" 90
+sleep 3
+record sound
+key CAPS+6
+sleep 0.6
+key CAPS+6
+sleep 0.6
+key CAPS+6
+sleep 0.6
+key CAPS+6
+sleep 0.6
+key ENTER
+wait "WHEN READY" 40
+sleep 1
+key ENTER
+status 1 60
+sleep 3
+key CAPS+8
+sleep 0.6
+key R
+sleep 0.6
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+key ENTER
+status 10 120
+shots 4 300
+sleep 2
+curl /debugEndGame/0?table=ai1&player=zed
+fire 1 90
+sleep 1
+stoprec
+pass

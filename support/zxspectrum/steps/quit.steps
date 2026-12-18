@@ -1,0 +1,12 @@
+; NETNS=0: no rig server, so the list is empty; Q boots the game lobby
+; (/zx-spectrum/lobby.rom from the host slot with apps.irata.online)
+boot
+wait "NO SERVERS||CHOOSE A GAME" 90
+sleep 3
+shot empty
+key Q
+gone 90
+sleep 8
+text
+shot lobby
+pass

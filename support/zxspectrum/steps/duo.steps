@@ -1,0 +1,39 @@
+; AI - 1 ON 1 (the list's fifth): join, ready, place the fleet, then fire on
+; every turn until the game ends; pictures along the way
+boot
+wait "CHOOSE A GAME" 90
+sleep 3
+key CAPS+6
+sleep 0.4
+key CAPS+6
+sleep 0.4
+key CAPS+6
+sleep 0.4
+key CAPS+6
+sleep 0.6
+shot list
+key ENTER
+wait "WHEN READY" 40
+sleep 2
+shot lobby
+key ENTER
+status 1 60
+sleep 4
+shot place
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+shot placing
+key ENTER
+status 10 90
+sleep 4
+shot start
+fire 1 1500 duo
+sleep 3
+text
+pass
