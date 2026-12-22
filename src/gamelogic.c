@@ -23,6 +23,26 @@
 #define READY_PROMPT_TEXT "press TRIGGER/SPACE when ready"
 #endif
 
+// The rows the lobby and the fleet placement use, for a screen too short for
+// them (set in [platform]/vars.h): the lobby's table name (its rule and the
+// players follow), the server's prompt and the menu hint; the placement's
+// two lines of text
+#ifndef LOBBY_TOP
+#define LOBBY_TOP 6
+#endif
+#ifndef LOBBY_PROMPT_ROW
+#define LOBBY_PROMPT_ROW HEIGHT - 8
+#endif
+#ifndef LOBBY_MENU_ROW
+#define LOBBY_MENU_ROW HEIGHT - 4
+#endif
+#ifndef PLACE_TEXT_ROW
+#define PLACE_TEXT_ROW 5
+#endif
+#ifndef PLACE_HINT_ROW
+#define PLACE_HINT_ROW 7
+#endif
+
 uint8_t posX = 0, posY = 0, inputField_done, validX;
 uint8_t shipPlacements[5] = {0, 0, 0, 0, 0};
 uint8_t shipPlaceIndex = 0;
@@ -103,10 +123,10 @@ void renderLobby()
 
         // Round 0 - Ready Up screen
         drawLogo();
-        centerText(6, roomName(clientState.lobby.serverName));
+        centerText(LOBBY_TOP, roomName(clientState.lobby.serverName));
 
-        drawLine(READY_LEFT, 7, 16);
-        centerTextAlt(HEIGHT - 4, TXT("press ", "Press ") ESCAPE " for menu");
+        drawLine(READY_LEFT, LOBBY_TOP + 1, 16);
+        centerTextAlt(LOBBY_MENU_ROW, TXT("press ", "Press ") ESCAPE " for menu");
         centerTextAlt(HEIGHT - 1, READY_PROMPT_TEXT);
 
         // Reset ship placement ahead of next screen
@@ -114,7 +134,7 @@ void renderLobby()
         shipPlaceIndex = 0;
     }
 
-    centerTextWide(HEIGHT - 8, clientState.lobby.prompt);
+    centerTextWide(LOBBY_PROMPT_ROW, clientState.lobby.prompt);
 
     if (clientState.lobby.prompt[0] == 's')
     {
@@ -139,26 +159,26 @@ void renderLobby()
     {
         if (i < clientState.lobby.playerCount)
         {
-            drawText(READY_LEFT, 8 + i, playerLabel(clientState.lobby.players[i].name));
+            drawText(READY_LEFT, LOBBY_TOP + 2 + i, playerLabel(clientState.lobby.players[i].name));
             len = (uint8_t)strlen(clientState.lobby.players[i].name);
             if (len < 8)
             {
-                drawSpace(READY_LEFT + len, 8 + i, 8 - len);
+                drawSpace(READY_LEFT + len, LOBBY_TOP + 2 + i, 8 - len);
             }
-            drawText(READY_LEFT, 8 + i, playerLabel(clientState.lobby.players[i].name));
+            drawText(READY_LEFT, LOBBY_TOP + 2 + i, playerLabel(clientState.lobby.players[i].name));
             if (clientState.lobby.players[i].ready)
             {
-                drawTextAlt(READY_LEFT + 11, 8 + i, TXT("ready", "Ready"));
+                drawTextAlt(READY_LEFT + 11, LOBBY_TOP + 2 + i, TXT("ready", "Ready"));
             }
             else
             {
-                drawSpace(READY_LEFT + 11, 8 + i, 5);
-                drawIcon(READY_LEFT + 11 + ((c + i * 2) % 5), 8 + i, ICON_MARK);
+                drawSpace(READY_LEFT + 11, LOBBY_TOP + 2 + i, 5);
+                drawIcon(READY_LEFT + 11 + ((c + i * 2) % 5), LOBBY_TOP + 2 + i, ICON_MARK);
             }
         }
         else if (i < state.prevPlayerCount)
         {
-            drawSpace(READY_LEFT, 8 + i, 16);
+            drawSpace(READY_LEFT, LOBBY_TOP + 2 + i, 16);
         }
     }
 
@@ -325,8 +345,8 @@ void renderGameboard()
 
         if (clientState.game.status == STATUS_PLACE_SHIPS)
         {
-            centerText(5, TXT("place your five ships", "Place your five ships"));
-            centerTextAlt(7, ROTATE_PROMPT_TEXT);
+            centerText(PLACE_TEXT_ROW, TXT("place your five ships", "Place your five ships"));
+            centerTextAlt(PLACE_HINT_ROW, ROTATE_PROMPT_TEXT);
         }
         if (clientState.game.status >= STATUS_GAMESTART)
         {
@@ -515,8 +535,8 @@ void renderGameboard()
         }
         if (clientState.game.status == STATUS_PLACE_SHIPS)
         {
-            centerTextWide(5, clientState.game.prompt);
-            centerTextAlt(7, "                   ");
+            centerTextWide(PLACE_TEXT_ROW, clientState.game.prompt);
+            centerTextAlt(PLACE_HINT_ROW, "                   ");
         }
     }
     pause(30);
@@ -780,6 +800,29 @@ void centerTextWide(uint8_t y, const char *text)
 {
     uint8_t i, x;
     i = (uint8_t)strlen(text);
+#ifdef WRAP_WIDE_TEXT
+    // Wider than the screen (the server's prompts run to 32): the words that
+    // fit on this row, the rest on the next, which a shorter text blanks
+    if (i > WIDTH)
+    {
+        for (x = WIDTH; x > 0 && text[x] != ' '; --x)
+            ;
+        if (x)
+        {
+            memcpy(tempBuffer, text, x);
+            tempBuffer[x] = 0;
+            centerTextWide(y, tempBuffer);
+            text += x + 1;
+            i = (uint8_t)strlen(text);
+            x = WIDTH / 2 - i / 2;
+            drawSpace(0, y + 1, x);
+            drawText(x, y + 1, text);
+            drawSpace(x + i, y + 1, WIDTH - x - i);
+            return;
+        }
+    }
+    drawSpace(0, y + 1, WIDTH);
+#endif
     x = WIDTH / 2 - i / 2;
 
     drawSpace(0, y, x);

@@ -15,6 +15,7 @@ This is a WIP cross platform game client for the Fuji Battleships server.
 * **TRS-80 Model II** (Pickles & Trout CP/M)
 * **TRS-80 Model 4/4P** (LS-DOS 6.3, FujiNet or fujinet-nio over RS-232)
 * **Tesla PMD 85** (all models; FujiNet over the DriveWire Becker port)
+* **Ohio Scientific Challenger 1P** and Superboard II (C1P FujiNet card; 24x24 and 48x12, 630 color and sound)
 * **C64** (WIP)
 * **Sega Master System**, **Atari 7800**, **Atari 5200** (FujiNet cartridges; not currently building)
 * **Odyssey 2 / Videopac** (FujiNet O2 cartridge): see [o2/README.md](o2/README.md)
@@ -83,6 +84,12 @@ Built with z88dk (`zcc +pmd85`, 8080) from `src/pmd85`, for all models (1, 2, 2A
 * `make pmd85-both` makes both
 
 Controls: the arrows (or `,` `.` `<` `>`, or `|<-` `->|` for up/down) move, SPACE or EOL selects/fires/readies, `R` refreshes/rotates, `K0` opens the in-game menu, and `H`, `N`, `S`, `C` and `Q` are help, name, sound, colours and quit.
+
+### Ohio Scientific Challenger 1P
+Built with cc65 from `src/osic1p` against a fujinet-lib with the `osic1p` target (not yet in fujinet-lib main, so not in `PLATFORMS`):
+* `make FUJINET_LIB=<that checkout> osic1p-dist` makes `build/osic1p/fbs.65d`, a disk with both layouts (24x24, and the Series 2's 48x12) and a boot track that loads the one the card's CONFIG saved
+
+It needs the card's RAM on (the program runs from $1000 to $7300). Controls: `,` `.` `U` `D` (or `-` `=`) move, RETURN or SPACE selects/fires/readies, `R` refreshes/rotates, ESC opens the in-game menu, and `H`, `N`, `S`, `C` and `Q` are help, name, sound, color and quit. See [support/osic1p/README.md](support/osic1p/README.md) for the look and the test rig.
 
 ### Atari 7800
 Does not currently build: fujinet-lib has no 7800 bus. Built with cc65 (the linker config and romstamp are in `mekkogx/`):

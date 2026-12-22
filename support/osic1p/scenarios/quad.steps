@@ -1,0 +1,38 @@
+; AI - 3 BOTS (the list's third): four boards; 8 shots, then the server
+; ends the game and the next round opens in the lobby
+include start.inc
+type D
+sleep 0.4
+type D
+sleep 0.6
+type \r
+wait "when ready" 40
+sleep 2
+shot @/lobby4.ppm
+type \r
+wait "Place your five ships" 90
+sleep 2
+type \r
+sleep 1.5
+type \r
+sleep 1.5
+type \r
+sleep 1.5
+type \r
+sleep 1.5
+type \r
+myturn
+sleep 1
+shot @/start4.ppm
+fire 8
+sleep 1
+shot @/eight4.ppm
+endgame ai3
+sleep 2
+shot @/over4.ppm
+dump
+type \r
+wait "when ready" 120
+sleep 2
+shot @/next4.ppm
+pass

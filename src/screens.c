@@ -49,6 +49,46 @@
 #define LOGO_Y 1
 #endif
 
+// The rows the screens below use, for a screen too short for them (set in
+// [platform]/vars.h): the name prompt and its box, the table list's title,
+// its first table, the spacing of its tables, its messages and greeting, the
+// table being joined, the leaving table's "please wait", and the spacing of
+// the in-game menu's lines. A row past the bottom is not drawn.
+#ifndef NAME_PROMPT_ROW
+#define NAME_PROMPT_ROW 13
+#endif
+#ifndef NAME_BOX_ROW
+#define NAME_BOX_ROW 16
+#endif
+#ifndef TABLE_TITLE_ROW
+#define TABLE_TITLE_ROW 4
+#endif
+#ifndef TABLE_TOP
+#define TABLE_TOP 9
+#endif
+#ifndef TABLE_STEP
+#define TABLE_STEP 2
+#endif
+#ifndef TABLE_MSG_ROW
+#define TABLE_MSG_ROW 12
+#endif
+// Padded to blank what was there; a narrow screen has its own
+#ifndef TABLE_REFRESH_TEXT
+#define TABLE_REFRESH_TEXT TXT("      refreshing game list..      ", "      Refreshing game list..      ")
+#endif
+#ifndef TABLE_HELLO_ROW
+#define TABLE_HELLO_ROW 20
+#endif
+#ifndef JOIN_ROW
+#define JOIN_ROW 15
+#endif
+#ifndef LEAVING_ROW
+#define LEAVING_ROW 10
+#endif
+#ifndef MENU_STEP
+#define MENU_STEP 2
+#endif
+
 #ifdef MIXED_CASE
 static char nameBuffer[21];
 
@@ -119,6 +159,46 @@ void showHelpScreen()
 
     resetScreen();
 
+#if defined(HELP_NARROW)
+    // 24 columns
+    centerTextAlt(1, "How to play");
+    centerTextAlt(2, "FUJI BATTLESHIP");
+    drawLine(1, 3, WIDTH - 2);
+    y = 5;
+    //                  123456789012345678901234
+    centerTextAlt(y++, "A classic game of sea");
+    centerTextAlt(y++, "battle for up to 4");
+    centerTextAlt(y++, "players!");
+    y += 2;
+    centerTextAlt(y++, "GAME PLAY");
+    y++;
+    centerTextAlt(y++, "Players start with FIVE");
+    centerTextAlt(y++, "ships, taking turns");
+    centerTextAlt(y++, "attacking until only");
+    centerTextAlt(y++, "ONE player remains.");
+    y++;
+    centerTextAlt(y++, "An attack on a square");
+    centerTextAlt(y++, "hits ALL ENEMY players.");
+    y++;
+    centerTextAlt(y++, "Use your strategy and");
+    centerTextAlt(y++, "luck to be the last");
+    centerTextAlt(y, "player standing!");
+#elif defined(HELP_SHORT)
+    // 12 rows
+    centerTextAlt(0, "How to play FUJI BATTLESHIP");
+    drawLine(WIDTH / 2 - 16, 1, 31);
+    y = 2;
+    //                  123456789012345678901234567890123456789012345678
+    centerTextAlt(y++, "BATTLESHIP is a classic game of sea battle");
+    centerTextAlt(y++, "for up to 4 players!");
+    y++;
+    centerTextAlt(y++, "Players start with FIVE ships, taking turns");
+    centerTextAlt(y++, "attacking until only ONE player remains.");
+    centerTextAlt(y++, "When you attack a location, ALL ENEMY players");
+    centerTextAlt(y++, "are attacked.");
+    y++;
+    centerTextAlt(y, "Use your strategy and luck to be the last one!");
+#else
     drawTextAlt(WIDTH / 2 - 14, 1, TXT("how to play FUJI BATTLESHIP", "How to play FUJI BATTLESHIP"));
     drawLine(WIDTH / 2 - 16, 2, 31);
     y = 3;
@@ -151,6 +231,7 @@ void showHelpScreen()
     drawTextAlt(X, y, TXT("use your strategy and luck to", "Use your strategy and luck to"));
     y++;
     drawTextAlt(X, y, "be the last player standing!");
+#endif
 
     centerStatusText(TXT("press any key to close", "Press any key to close"));
 
@@ -195,21 +276,21 @@ void showPlayerNameScreen()
     resetScreen();
     drawLogo();
 
-    centerText(13, "ENTER YOUR NAME");
-    drawBox(WIDTH / 2 - PLAYER_NAME_MAX / 2 - 1, 16, PLAYER_NAME_MAX + 1, 1);
-    drawText(WIDTH / 2 - PLAYER_NAME_MAX / 2, 17, playerName);
+    centerText(NAME_PROMPT_ROW, "ENTER YOUR NAME");
+    drawBox(WIDTH / 2 - PLAYER_NAME_MAX / 2 - 1, NAME_BOX_ROW, PLAYER_NAME_MAX + 1, 1);
+    drawText(WIDTH / 2 - PLAYER_NAME_MAX / 2, NAME_BOX_ROW + 1, playerName);
 
     i = (uint8_t)strlen(playerName);
 
     clearCommonInput();
 #ifdef USE_PLATFORM_NAME_ENTRY
-    platformNameEntry(WIDTH / 2 - PLAYER_NAME_MAX / 2, 17, PLAYER_NAME_MAX, playerName);
+    platformNameEntry(WIDTH / 2 - PLAYER_NAME_MAX / 2, NAME_BOX_ROW + 1, PLAYER_NAME_MAX, playerName);
 #else
-    while (!inputFieldCycle(WIDTH / 2 - PLAYER_NAME_MAX / 2, 17, PLAYER_NAME_MAX, playerName))
+    while (!inputFieldCycle(WIDTH / 2 - PLAYER_NAME_MAX / 2, NAME_BOX_ROW + 1, PLAYER_NAME_MAX, playerName))
         ;
 #endif
 
-    for (y = 13; y < 19; ++y)
+    for (y = NAME_PROMPT_ROW; y < NAME_BOX_ROW + 3; ++y)
         centerText(y, "                 ");
 
     write_appkey(AK_LOBBY_CREATOR_ID, AK_LOBBY_APP_ID, AK_LOBBY_KEY_USERNAME, strlen(playerName), playerName);
@@ -262,7 +343,11 @@ void showWelcomeScreen()
     pause(30);
 }
 
-#define TWID 26
+// The table list's width, for a narrow screen
+#ifndef TABLE_W
+#define TABLE_W 26
+#endif
+#define TWID TABLE_W
 #define RMAR (WIDTH / 2 + TWID / 2)
 #define LMAR (WIDTH / 2 - TWID / 2)
 /// @brief Shows a screen to select a table to join
@@ -284,24 +369,24 @@ void showTableSelectionScreen()
 
         strcpy(tempBuffer, TXT("HELLO ", "Hello "));
         strcat(tempBuffer, playerName);
-        centerTextAlt(20, tempBuffer);
+        centerTextAlt(TABLE_HELLO_ROW, tempBuffer);
 
         if (tableCount > 0)
         {
             for (i = 0; i < tableCount; ++i)
             {
-                drawSpace(LMAR, 9 + i * 2, TWID);
+                drawSpace(LMAR, TABLE_TOP + i * TABLE_STEP, TWID);
             }
         }
         waitvsync();
-        centerText(12, TXT("      refreshing game list..      ", "      Refreshing game list..      "));
+        centerText(TABLE_MSG_ROW, TABLE_REFRESH_TEXT);
 
         drawLogo();
 
-        centerText(4, TXT("choose a game to join", "Choose a game to join"));
-        drawText(LMAR, 7, TXT("game", "Game"));
-        drawText(RMAR - 7, 7, TXT("players", "Players"));
-        drawLine(LMAR, 8, TWID);
+        centerText(TABLE_TITLE_ROW, TXT("choose a game to join", "Choose a game to join"));
+        drawText(LMAR, TABLE_TOP - 2, TXT("game", "Game"));
+        drawText(RMAR - 7, TABLE_TOP - 2, TXT("players", "Players"));
+        drawLine(LMAR, TABLE_TOP - 1, TWID);
 
         // waitvsync();
 
@@ -311,11 +396,11 @@ void showTableSelectionScreen()
 
         if (tableCount > 0)
         {
-            drawSpace(LMAR, 12, TWID);
+            drawSpace(LMAR, TABLE_MSG_ROW, TWID);
             for (i = 0; i < tableCount; ++i)
             {
                 table = &clientState.tables.table[i];
-                j = 9 + i * 2;
+                j = TABLE_TOP + i * TABLE_STEP;
                 drawRoomNameAlt(LMAR, j, roomName(table->name));
                 drawTextAlt(RMAR - 5, j, table->players);
 
@@ -328,7 +413,7 @@ void showTableSelectionScreen()
         }
         else
         {
-            centerText(12, TXT("no servers are available", "No servers are available"));
+            centerText(TABLE_MSG_ROW, TXT("no servers are available", "No servers are available"));
         }
 
         centerStatusText(TABLE_STATUS_TEXT);
@@ -351,7 +436,7 @@ void showTableSelectionScreen()
 
             if (tableCount)
             {
-                drawIcon(LMAR - 2, 9 + tableIndex * 2, blinkCursor < 50 ? ICON_MARK : ICON_MARK_ALT);
+                drawIcon(LMAR - 2, TABLE_TOP + tableIndex * TABLE_STEP, blinkCursor < 50 ? ICON_MARK : ICON_MARK_ALT);
             }
 
             waitvsync();
@@ -370,7 +455,7 @@ void showTableSelectionScreen()
             }
             else if (input.key == 'r' || input.key == 'R')
             {
-                drawBlank(LMAR - 2, 9 + tableIndex * 2);
+                drawBlank(LMAR - 2, TABLE_TOP + tableIndex * TABLE_STEP);
                 break;
             }
             else if (input.key == 'c' || input.key == 'C')
@@ -416,7 +501,7 @@ void showTableSelectionScreen()
                 // Visually unselect old table
                 table = &clientState.tables.table[tableIndex];
                 j = table->name[0]; // Reference table so cmoc 0.1.96 optimizer does not corrupt memory
-                j = 9 + tableIndex * 2;
+                j = TABLE_TOP + tableIndex * TABLE_STEP;
 
                 drawBlank(LMAR - 2, j);
                 drawRoomNameAlt(LMAR, j, roomName(table->name));
@@ -429,7 +514,7 @@ void showTableSelectionScreen()
 
                 table = &clientState.tables.table[tableIndex];
                 j = table->name[0]; // Reference table so cmoc 0.1.96 optimizer does not corrupt memory
-                j = 9 + tableIndex * 2;
+                j = TABLE_TOP + tableIndex * TABLE_STEP;
 
                 drawIcon(LMAR - 2, j, ICON_MARK);
                 drawText(LMAR, j, roomName(table->name));
@@ -450,7 +535,7 @@ void showTableSelectionScreen()
 
             // Clear screen and write server name
             resetScreen();
-            centerText(15, roomName(clientState.tables.table[tableIndex].name));
+            centerText(JOIN_ROW, roomName(clientState.tables.table[tableIndex].name));
 
             strcpy(query, "?table=");
             strcat(query, clientState.tables.table[tableIndex].table);
@@ -464,8 +549,8 @@ void showTableSelectionScreen()
         }
     }
 
-    centerTextAlt(17, TXT("connecting to server", "Connecting to server"));
-    progressAnim(19);
+    centerTextAlt(JOIN_ROW + 2, TXT("connecting to server", "Connecting to server"));
+    progressAnim(JOIN_ROW + 4);
 
     // Append player name to query
     strcat(query, "&player=");
@@ -507,12 +592,12 @@ void showInGameMenuScreen()
         resetScreen();
         y = HEIGHT / 2 - 3;
         drawTextAlt(INGAME_MENU_X, y, MENU_QUIT_TEXT);
-        drawTextAlt(INGAME_MENU_X, y += 2, MENU_HELP_TEXT);
+        drawTextAlt(INGAME_MENU_X, y += MENU_STEP, MENU_HELP_TEXT);
         if (prefs.colorMode)
-            drawTextAlt(INGAME_MENU_X, y += 2, MENU_COLOR_TEXT);
+            drawTextAlt(INGAME_MENU_X, y += MENU_STEP, MENU_COLOR_TEXT);
 
 #ifndef NO_SOUND
-        drawTextAlt(INGAME_MENU_X, y += 2, prefs.disableSound ? MENU_SOUND_OFF_TEXT : MENU_SOUND_ON_TEXT);
+        drawTextAlt(INGAME_MENU_X, y += MENU_STEP, prefs.disableSound ? MENU_SOUND_OFF_TEXT : MENU_SOUND_ON_TEXT);
 #endif
 
         drawBox(INGAME_MENU_X - 2, HEIGHT / 2 - 5, 19, y - (HEIGHT / 2 - 5) + 1);
@@ -562,7 +647,7 @@ void showInGameMenuScreen()
             case 'q':
             case 'Q':
                 resetScreen();
-                centerText(10, TXT("please wait", "Please wait"));
+                centerText(LEAVING_ROW, TXT("please wait", "Please wait"));
 
                 //  Clear server app key in case of reboot
                 write_appkey(AK_LOBBY_CREATOR_ID, AK_LOBBY_APP_ID, AK_LOBBY_KEY_SERVER, 0, (char *)"");
@@ -570,7 +655,7 @@ void showInGameMenuScreen()
                 // Inform server player is leaving
                 apiCall("leave");
 
-                progressAnim(12);
+                progressAnim(LEAVING_ROW + 2);
 
                 // Clear query so a new table will be selected
                 strcpy(query, "");

@@ -1,0 +1,50 @@
+; The help from the table list, the in-game menu and its help, leaving the
+; table, and quitting to the ROM's prompt (quit.steps goes on to CONFIG)
+include start.inc
+type H
+wait "How to play" 30
+sleep 2
+shot @/help.ppm
+type \r
+wait "Choose a game" 30
+sleep 4
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.6
+type \r
+wait "when ready" 40
+sleep 2
+key ESC 0.5
+wait "quit game" 30
+sleep 2
+shot @/menu.ppm
+type H
+wait "How to play" 30
+sleep 2
+type \r
+wait "quit game" 30
+sleep 1
+type \r
+wait "when ready" 40
+sleep 2
+shot @/back.ppm
+key ESC 0.5
+wait "quit game" 30
+sleep 1
+type Q
+wait "Please wait" 30
+sleep 0.3
+shot @/leaving.ppm
+wait "Choose a game" 60
+sleep 4
+shot @/left.ppm
+type Q
+wait "D/C/W/M" 30
+sleep 1
+shot @/rom.ppm
+pass

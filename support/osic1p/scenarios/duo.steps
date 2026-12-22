@@ -1,0 +1,41 @@
+; AI - 1 ON 1 (the list's fifth): join, ready, place the fleet, fire 12
+; shots, then the server ends the game; pictures along the way
+include start.inc
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.6
+shot @/list.ppm
+type \r
+wait "when ready" 40
+sleep 2
+shot @/lobby.ppm
+type \r
+wait "Place your five ships" 90
+sleep 3
+shot @/place.ppm
+type \r
+sleep 1.5
+type \r
+sleep 1.5
+shot @/placing.ppm
+type \r
+sleep 1.5
+type \r
+sleep 1.5
+type \r
+myturn duo
+sleep 1
+shot @/start.ppm
+fire 12 duo
+sleep 1
+shot @/twelve.ppm
+endgame ai1 duo
+sleep 2
+shot @/over.ppm
+dump
+pass

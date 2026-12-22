@@ -19,7 +19,11 @@
 
 
 // Store default public server endpoint in case lobby did not set app key
-char serverEndpoint[50] = "https://battleship.carr-designs.com/";
+// (a test build points it at a private server: -DDEFAULT_SERVER_ENDPOINT='"http://..."')
+#ifndef DEFAULT_SERVER_ENDPOINT
+#define DEFAULT_SERVER_ENDPOINT "https://battleship.carr-designs.com/"
+#endif
+char serverEndpoint[50] = DEFAULT_SERVER_ENDPOINT;
 //char serverEndpoint[50] = "http://127.0.0.1:8080/";
 
 // For local dev testing, instead of changing the endpoint above,
