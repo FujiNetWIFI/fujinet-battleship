@@ -32,7 +32,7 @@ endef
 
 PRODUCT = fbs
 PRODUCT_UPPER = FBS
-PLATFORMS = coco atari apple2 adam dragon msdos nes coleco h89-cpm h89-hdos model2 pmd85
+PLATFORMS = coco atari apple2 adam dragon msdos nes coleco h89-cpm h89-hdos model2 pmd85 zxspectrum
 # Cannot currently build against fujinet-lib.
 #PLATFORMS += sms atari7800 atari5200
 # TODO: c64 (builds, not playable yet), msxrom (needs a src/msxrom port)
@@ -186,6 +186,24 @@ LDFLAGS_EXTRA_PMD85 = -m \
   -pragma-define:CLIB_EXIT_STACK_SIZE=0 \
   -pragma-define:CRT_ENABLE_COMMANDLINE=0
 
+## ZX Spectrum (z88dk +zx; 48K, 128K, +2, +2A, +3 with the FujiNet card).
+## fujinet-lib has the zxspectrum target on main from 85aef93. The program is a
+## tape, r2r/zxspectrum/fbs.tap: a BASIC loader and the code at 32768. It draws
+## the Adam's 32x24 board on the Spectrum's own bitmap and attributes, one
+## colour pair a cell (src/zxspectrum/graphics.c), and reads the keyboard
+## itself, so no stdio. The stack starts at FF58h, under the UDGs, out of the
+## contended RAM below 8000h; -m leaves a map: the end of BSS has to stay well
+## under the stack. src/zxspectrum/charset.c is made by
+## support/zxspectrum/mkart.py from the CoCo 3 art and the Namco font.
+ifeq ($(PLATFORM),zxspectrum)
+  CFLAGS =
+endif
+CFLAGS_EXTRA_ZXSPECTRUM = -DBUILD_ZXSPECTRUM -O3
+LDFLAGS_EXTRA_ZXSPECTRUM = -m -pragma-define:REGISTER_SP=0xFF58 \
+  -pragma-define:CRT_ENABLE_STDIO=0 \
+  -pragma-define:CLIB_FOPEN_MAX=0 \
+  -pragma-define:CLIB_OPEN_MAX=0
+
 ## Atari 7800 (cc65, FujiNet 7800 cartridge). Not in PLATFORMS: fujinet-lib
 ## has no atari7800 bus.
 ## src/atari7800 is guarded by BUILD_ATARI7800 the way src/nes is. The screen
@@ -305,6 +323,11 @@ endif
 #   ATARI 7800 ONLY - regenerate the tile set from the msdos art
 ifeq ($(PLATFORM),atari7800)
 	python3 src/atari7800/mkchr.py
+endif
+
+#   ZX SPECTRUM ONLY - regenerate the charset from the CoCo 3 art + Namco font
+ifeq ($(PLATFORM),zxspectrum)
+	python3 -I support/zxspectrum/mkart.py
 endif
 
 #   COCO ONLY - copy proper file for Coco1/2 vs Coco3	

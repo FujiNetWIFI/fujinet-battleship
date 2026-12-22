@@ -1,0 +1,49 @@
+; How fast it answers and draws (the Go desktop's core, real time): the list
+; marker, a list refresh, the board after READY, a ship being placed, the
+; cursor, the menu, the help and the board coming back
+boot
+wait "CHOOSE A GAME" 90
+sleep 3
+keytime list CAPS+6
+sleep 1
+drawtime refresh R 6
+sleep 2
+key CAPS+6
+sleep 0.4
+key CAPS+6
+sleep 0.4
+key CAPS+6
+sleep 0.6
+key ENTER
+wait "WHEN READY" 40
+sleep 2
+drawtime ready ENTER 15
+status 1 60
+sleep 2
+keytime place CAPS+8
+sleep 1
+keytime rotate R
+sleep 1
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+key ENTER
+sleep 1.5
+drawtime placed ENTER 15
+status 10 120
+myturn 120
+keytime cursor CAPS+8
+sleep 0.5
+keytime cursor2 CAPS+6
+sleep 0.5
+drawtime menu CAPS+SPACE 4
+shot menu
+drawtime help H 4
+shot help
+drawtime helpback ENTER 4
+drawtime close ENTER 4
+shot back
+pass

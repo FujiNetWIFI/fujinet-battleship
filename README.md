@@ -15,6 +15,7 @@ This is a WIP cross platform game client for the Fuji Battleships server.
 * **TRS-80 Model II** (Pickles & Trout CP/M)
 * **TRS-80 Model 4/4P** (LS-DOS 6.3, FujiNet or fujinet-nio over RS-232)
 * **Tesla PMD 85** (all models; FujiNet over the DriveWire Becker port)
+* **ZX Spectrum** (48K, 128K, +2, +2A, +3; FujiNet ZX Spectrum card)
 * **C64** (WIP)
 * **Sega Master System**, **Atari 7800**, **Atari 5200** (FujiNet cartridges; not currently building)
 * **Odyssey 2 / Videopac** (FujiNet O2 cartridge): see [o2/README.md](o2/README.md)
@@ -23,7 +24,7 @@ This is a WIP cross platform game client for the Fuji Battleships server.
 ### To Build
 1. Review/edit the Post Build and the emulator start commands in `Makefile`
 2. To build and test: `make [platform]`
-3. Platforms: **apple2** **atari** **adam** **coco*** **dragon** **msdos** **nes** **coleco** **h89-cpm** **h89-hdos** **model2** **model4** **pmd85** **c64***
+3. Platforms: **apple2** **atari** **adam** **coco*** **dragon** **msdos** **nes** **coleco** **h89-cpm** **h89-hdos** **model2** **model4** **pmd85** **zxspectrum** **c64***
 
 ### C64
 To test in VICE, run support/c64/fuji_mock_network.py and make as follows:
@@ -83,6 +84,14 @@ Built with z88dk (`zcc +pmd85`, 8080) from `src/pmd85`, for all models (1, 2, 2A
 * `make pmd85-both` makes both
 
 Controls: the arrows (or `,` `.` `<` `>`, or `|<-` `->|` for up/down) move, SPACE or EOL selects/fires/readies, `R` refreshes/rotates, `K0` opens the in-game menu, and `H`, `N`, `S`, `C` and `Q` are help, name, sound, colours and quit.
+
+### ZX Spectrum
+Built with z88dk (`zcc +zx`) from `src/zxspectrum`, for the 48K, 128K, +2, +2A and +3 with the FujiNet card, against fujinet-lib's zxspectrum target (on main):
+* `make zxspectrum` makes `r2r/zxspectrum/fbs.tap`, a BASIC loader and the program at 8000h
+
+The board is the Adam's 32x24, drawn on the Spectrum's bitmap with one ink and one paper a cell, in the CoCo 3's colours: the active board's frame and name badge red, the others cyan. The text is the Namco font. `support/zxspectrum/mkart.py` makes the glyphs (`src/zxspectrum/charset.c`) from the CoCo 3 art before every build; `--preview DIR` draws them. The 128K and later play the sounds on the AY, a 48K on the beeper. The card boots only 16K cartridges until it loads tapes, so play it in FujiNet Go ZX Spectrum: put the tape on its SD, mount it in CONFIG's slot 1 and boot it. `support/zxspectrum/README.md` has the test rig.
+
+Controls: CAPS SHIFT with 5-8 (or 5-8 alone, or `,` `.` `-` `=` with SYMBOL SHIFT) move, ENTER or SPACE selects/fires/readies, `R` refreshes/rotates, BREAK (or EDIT) opens the in-game menu, and `H`, `N`, `S` and `Q` are help, name, sound and quit; a Kempston joystick works too. Quitting boots the game lobby, or CONFIG without one.
 
 ### Atari 7800
 Does not currently build: fujinet-lib has no 7800 bus. Built with cc65 (the linker config and romstamp are in `mekkogx/`):

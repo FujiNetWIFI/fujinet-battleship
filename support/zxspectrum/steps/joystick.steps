@@ -1,0 +1,44 @@
+; The Kempston alone: down the list to AI - 1 ON 1, fire to join and to ready,
+; right and fire to place the fleet, then a turn: right, fire
+boot
+wait "CHOOSE A GAME" 90
+sleep 3
+key JDOWN
+sleep 0.5
+key JDOWN
+sleep 0.5
+key JDOWN
+sleep 0.5
+key JDOWN
+sleep 0.5
+key JFIRE
+wait "WHEN READY" 40
+sleep 2
+key JFIRE
+status 1 60
+sleep 3
+key JRIGHT
+sleep 0.6
+key JFIRE
+sleep 1.5
+key JFIRE
+sleep 1.5
+key JFIRE
+sleep 1.5
+key JFIRE
+sleep 1.5
+key JFIRE
+status 10 120
+myturn 120
+peek _posX 2
+key JRIGHT
+sleep 0.5
+peek _posX 2
+key JDOWN
+sleep 0.5
+peek _posX 2
+key JFIRE
+sleep 4
+state
+shot joyturn
+pass

@@ -1,0 +1,27 @@
+; NAME=- HELP=1: the name first: typed, DELETE (CAPS SHIFT 0) taking a letter
+; back, ENTER; then the help, as on a first run; the table list greets it
+boot
+wait "YOUR NAME" 90
+sleep 1
+shot name-empty
+key Z
+sleep 0.3
+key E
+sleep 0.3
+key X
+sleep 0.3
+key CAPS+0
+sleep 0.3
+key D
+sleep 0.5
+shot name-typed
+text
+key ENTER
+wait "HOW TO PLAY" 30
+sleep 2
+shot firsthelp
+key ENTER
+wait "HELLO ZED" 40
+sleep 2
+shot hello
+pass
